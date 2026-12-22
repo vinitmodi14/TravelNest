@@ -1,178 +1,209 @@
-# TravelNest – The Home Rental Platform 🌍
+# TravelNest – The Home Rental Platform
 
-## 🏠 1. What Is This Project?
-TravelNest is a web application where people can list their homes, rooms, or unique spaces for others to rent out for vacations or short stays. It solves the problem of finding interesting places to stay while traveling by directly connecting property hosts with guests. This app is built for travelers looking for accommodation and property owners looking to earn money by renting out their spaces. 
+## 1. What Is This Project?
+TravelNest is a full-stack web application where users can browse, list, review, and manage vacation rentals and unique stays. Property hosts can create listings with photo uploads and automatic map coordinates, while travelers can search destinations, filter by category, view interactive maps, and leave reviews.
 
-**Real-life analogy:** Think of this project like a digital bulletin board at a community center. Property owners pin flyers of their homes on the board (create listings), and travelers look at the board to find a place to stay (browse listings), leave comments (reviews), and the center's security makes sure only registered people can pin things on the board (authentication).
+---
 
-## 🧱 2. What Tools Were Used to Build This? (Tech Stack)
-- **Node.js** — This is the engine that runs our entire project outside of a web browser. (Chosen because it's fast and uses JavaScript, which is easy to work with).
-- **Express.js** — This is a tool that helps our Node.js engine listen to user requests (like clicking a link) and send back the right web page. (Chosen because it makes building web servers very simple).
-- **MongoDB & Mongoose** — These are our digital filing cabinets that permanently store all user data, listings, and reviews. (Chosen because it gracefully handles large amounts of flexible text data).
-- **EJS (Embedded JavaScript)** — This is a tool used to build the visual screens of the website by mixing regular HTML with dynamic data (like showing a specific user's name). (Chosen for its simplicity in creating dynamic web pages).
-- **Cloudinary** — This is a dedicated online storage box specifically for keeping all the images users upload. (Chosen so our main server doesn't get slowed down holding heavy pictures).
-- **Passport.js** — This is like the bouncer at a club; it handles user logins, checks passwords, and keeps track of who is allowed inside the app. (Chosen because it's highly secure and handles the complex math of hiding passwords).
-- **Joi** — This is a strict inspector that checks every form submitted to make sure the user didn't leave any required fields blank before saving it. (Chosen to prevent broken or empty data from entering our database).
+## 2. Tech Stack
 
-## 📁 3. Project Folder Structure (What's Inside?)
-Here is a look at the folders that make up this project:
-- **`app.js`** — This is the main brain of the app. Think of it like the manager of a restaurant who coordinates all the different workers.
-- **`models/` (Folder)** — This folder contains the blueprints for how data is shaped before going into the database. Like a mold for making a specific shape of ice.
-  - `listing.js` — The mold for a property listing (needs a title, price, location, etc.).
-  - `review.js` — The mold for a user review (needs a rating and text comment).
-  - `user.js` — The mold for a user account (needs an email and password).
-- **`controllers/` (Folder)** — These are the workers who actually do the heavy lifting when a user asks for something. 
-  - `listings.js` — Handles creating, editing, and deleting property listings.
-  - `review.js` — Handles adding and removing reviews on properties.
-  - `users.js` — Handles the process of signing up and logging in users.
-- **`routes/` (Folder)** — This is like the switchboard operator. It looks at the website URL the user visited and connects them to the correct controller worker.
-  - `listing.js`, `review.js`, `user.js` — Each file directs traffic for their specific category.
-- **`views/` (Folder)** — This holds all the visual screens the user actually sees on their screen (written in EJS). Like the menus handed to customers in a restaurant.
-- **`public/` (Folder)** — Holds static files that just make things look pretty, like CSS (colors and spacing) and client-side JavaScript (browser animations).
-- **`middleware.js`** — This contains checkpoint guards. Before a user can do an action (like delete a post), these guards check if they have permission to do so.
-- **`cloudConfig.js`** — Contains the secret keys to connect to Cloudinary (our image storage). Like a VIP pass to access a private vault.
-- **`schema.js`** — Contains the rules for our data inspector (Joi) to make sure forms are filled out correctly.
-- **`package.json`** — This is a list of all the exterior tools (libraries) we downloaded to help build the project. Like a shopping list of ingredients.
-- **`.env`** — A hidden, secret file that holds all our private passwords. Never shared publicly!
+### Frontend (`client/`)
+- **React 19** — Component-based single-page application (SPA) UI.
+- **Vite 6** — Fast development server (with `/api` proxy to the backend) and production bundler.
+- **React Router v7** — Client-side routing and protected routes.
+- **Leaflet** — Interactive OpenStreetMap maps on listing detail pages.
+- **Plus Jakarta Sans & Font Awesome** — Typography and icons.
 
-## 🔄 4. How Does The Whole Thing Work? (Workflow)
-Let's imagine you want to look at a property on the app. Here is the story of how the whole project works together to show it to you:
-1. **The Request:** You click on a beautiful beach house listing on the screen. Your browser sends a message (a request) to `app.js` (the manager).
-2. **The Routing:** The manager (`app.js`) sees you want a listing, so it routes your request to the `routes/listing.js` file (the switchboard operator).
-3. **The Controller:** The switchboard operator connects you to the specific worker inside `controllers/listings.js` whose job is to "show a single listing".
-4. **The Database:** That worker goes down to the `models/listing.js` blueprint, opens the MongoDB digital filing cabinet, and searches for the specific beach house you clicked. 
-5. **The View:** The worker takes the beach house data, brings it to the `views/listings/show.ejs` file, and uses it to paint the web page with the correct title, image, and price.
-6. **The Response:** Finally, the fully painted web page is sent all the way back to your computer screen for you to see!
+### Backend (`backend/`)
+- **Node.js & Express 5** — RESTful JSON API server (and static host for the built React app).
+- **MongoDB & Mongoose** — Database persistence for users, listings, and reviews.
+- **JSON Web Tokens (`jsonwebtoken`) & `bcryptjs`** — Stateless JWT authentication (`Authorization: Bearer <token>`) and password hashing.
+- **Cloudinary & Multer** — Cloud image upload and storage (`TravelNest_DEV` folder, 5MB file limit).
+- **Joi** — Request payload validation for auth, listings, and reviews.
+- **OpenStreetMap Nominatim** — Geocoding listing addresses into GeoJSON coordinates.
 
-## 🔍 5. Code Explained (Every File, Every Function)
+---
 
-### `app.js` (The Server Manager)
-- **Purpose:** This file starts the server, connects to the database, and sets up all the basic rules for the project.
-- **main()**: Connects the app to the MongoDB database using our secret `dbUrl`. Like plugging the app's cord into the power socket.
-- **app.use() sections**: These lines tell the app to use various tools (`passport` for logins, `flash` for pop-up messages, `session` to remember if a user is logged in). 
-- **app.listen()**: Turns the server on and tells it to keep its ears open on port `8080` for any incoming visitors.
+## 3. Project Folder Structure
 
-### `middleware.js` (The Checkpoint Guards)
-- **Purpose:** These functions run *in the middle* of a user's request. They stop requests that shouldn't be allowed.
-- **isLoggedIn()**: Acts like a bouncer. When a user tries to create a listing, it asks "Are you logged in?" If yes, they proceed. If no, they are kicked back to the login page.
-- **isOwner()**: Checks if the logged-in user actually owns the property they are trying to edit or delete. If you try to edit someone else's house, it stops you.
-- **isReviewAuthor()**: Same as above, but ensures you can only delete reviews that *you* wrote.
-- **saveRedirectUrl()**: Remembers exactly what webpage you were trying to visit before you were forced to log in, so it can send you back there afterwards.
-- **validateSchema() / validateReview()**: Inspects the data coming from a filled-out form to ensure required fields aren't missing.
+```text
+TravelNest Project/
+├── backend/
+│   ├── controllers/
+│   │   ├── listings.js       # Listing CRUD, geocoding, Cloudinary cleanup
+│   │   ├── review.js         # Create and delete listing reviews
+│   │   └── users.js          # Signup, login, current-user (/me), logout
+│   ├── init/
+│   │   ├── data.js           # Sample listings dataset
+│   │   └── index.js          # MongoDB seed script
+│   ├── models/
+│   │   ├── listing.js        # Listing schema + cascade review cleanup hook
+│   │   ├── review.js         # Review schema (rating 1-5, comment, author)
+│   │   └── user.js           # User schema (bcrypt + legacy PBKDF2 support)
+│   ├── routes/
+│   │   ├── listing.js        # /api/listings routes
+│   │   ├── review.js         # /api/listings/:id/reviews routes
+│   │   └── user.js           # /api/auth routes
+│   ├── utils/
+│   │   ├── ExpressError.js   # Custom HTTP error class
+│   │   └── wrapAsync.js      # Async route error wrapper
+│   ├── .env                  # Backend environment variables (gitignored)
+│   ├── app.js                # Express app setup, CORS, API routes, SPA fallback
+│   ├── cloudConfig.js        # Cloudinary + Multer storage configuration
+│   ├── middleware.js         # JWT verification, ownership checks, Joi validation
+│   ├── package.json
+│   └── schema.js             # Joi schemas & valid listing categories
+├── client/
+│   ├── src/
+│   │   ├── api/
+│   │   │   └── client.js     # Fetch wrapper attaching Bearer JWT from localStorage
+│   │   ├── components/
+│   │   │   ├── FlashAlert.jsx     # Auto-dismissing toast alerts
+│   │   │   ├── Footer.jsx         # Footer links & socials
+│   │   │   ├── ListingForm.jsx    # Shared form for creating & editing listings
+│   │   │   ├── ListingMap.jsx     # Leaflet map component
+│   │   │   ├── Navbar.jsx         # Navigation, search bar, auth links
+│   │   │   └── ProtectedRoute.jsx # Redirects unauthenticated users to /login
+│   │   ├── constants/
+│   │   │   └── categories.js # Listing categories and fallback image
+│   │   ├── context/
+│   │   │   ├── AuthContext.jsx    # Auth state, token hydration, login/signup/logout
+│   │   │   └── FlashContext.jsx   # Global toast notification state
+│   │   ├── pages/
+│   │   │   ├── EditListingPage.jsx
+│   │   │   ├── ListingDetailPage.jsx
+│   │   │   ├── ListingsPage.jsx
+│   │   │   ├── LoginPage.jsx
+│   │   │   ├── NewListingPage.jsx
+│   │   │   ├── NotFoundPage.jsx
+│   │   │   └── SignupPage.jsx
+│   │   ├── styles/
+│   │   │   └── global.css
+│   │   ├── App.jsx           # React Router routes
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js        # Dev server on :5173 with /api proxy to :8080
+├── .gitignore
+├── package.json              # Root workspace scripts (start, backend, client, build)
+└── README.md
+```
 
-### `models/listing.js`, `review.js`, `user.js` (The Blueprints)
-- **Purpose:** They define exactly what a piece of data should look like.
-- **Listing Schema**: Says every listing MUST have a title (text) and price (number). It also creates a relationship to the User Schema to record who the "owner" is.
-- **Review Schema**: Says every review gets a comment (text) and a rating (number from 1 to 5).
-- **findOneAndDelete() (in listing.js)**: A clean-up crew function. If a property is deleted, this function automatically deletes all the reviews tied to it so they don't float around forever.
+---
 
-### `controllers/listings.js` (The Listing Workers)
-- **index()**: Gathers *all* listings from the database and sends them to the homepage screen to be displayed.
-- **renderNewForm()**: Just hands the user a blank webpage form to fill out.
-- **createForm()**: Takes the information typed into the "New Listing" form, asks for map coordinates using `geocode()`, uploads the picture, and saves the whole new property into the database.
-- **showListing()**: Finds one specific property by its unique ID number and prepares the detailed view screen.
-- **editListing()**: Prepares a form that already has the house's old details filled in for editing.
-- **updateListing()**: Takes newly edited info from a form and overwrites the old data in the database.
-- **deleteListing()**: Throws the property (and its image on Cloudinary) into the trash.
+## 4. How It Works (Architecture & Auth Flow)
 
-### `controllers/users.js` (The Login Workers)
-- **renderSignup() / rederLogin()**: Displays the blank login or signup forms.
-- **signUp()**: Takes a new email and password, creates a brand new user in the database, automatically logs them in, and says "Welcome!".
-- **login()**: Simply redirects a user back to the screen they were trying to visit after they successfully scan their ID (log in).
-- **logout()**: Tears up the user's temporary VIP pass so they are no longer logged in.
+1. **Client-Server Separation:** The React frontend (`client/`) communicates exclusively with the Express REST API (`backend/`) under `/api/*`.
+2. **Stateless JWT Authentication:**
+   - When a user signs up or logs in via `/api/auth/signup` or `/api/auth/login`, the backend validates credentials and signs a 7-day JWT.
+   - The React client stores the token in `localStorage` (`travelnest_jwt_token`) and automatically attaches `Authorization: Bearer <token>` to API requests via `client/src/api/client.js`.
+   - On page reload, `AuthContext` calls `GET /api/auth/me` to verify the stored token and restore the signed-in user.
+   - Protected backend endpoints verify the JWT in `isLoggedIn` (`backend/middleware.js`), and `isOwner` / `isReviewAuthor` enforce resource ownership.
+3. **Production Serving:** When `client/dist/` exists (created via `npm run build`), `backend/app.js` serves the built React app statically and routes non-`/api` paths to `client/dist/index.html`.
 
-### `controllers/review.js` (The Review Workers)
-- **createReview()**: Takes text typed in the review box, attaches the current user's ID to it, and glues it to the bottom of the property listing in the database.
-- **destroyReview()**: Plucks a specific review out of the database and throws it away.
+---
 
-## ⚙️ 6. How to Install and Run This Project
-Follow these steps to run the TravelNest app on your own computer!
+## 5. Setup & Running Locally
 
-1. **Download the code**: Have all the project files in a folder on your computer.
-2. **Install the interior tools**: Open your computer's terminal (command prompt), go into the project folder, and type:
-   `npm install`
-   *(This command downloads all the helper tools the project needs to run. Think of it like installing apps on your phone from the app store.)*
-3. **Set up the secrets**: Create a new file named exactly `.env` in the main folder. Inside it, put these secret keys (you would get these numbers by making accounts on MongoDB and Cloudinary):
-   - `ATLASDB_URL` — This is the secret web link to access your MongoDB database. Like a hidden door.
-   - `CLOUD_NAME` — Your Cloudinary storage box name.
-   - `CLOUD_API_KEY` — Your Cloudinary username.
-   - `CLOUD_API_SECRET` — Your Cloudinary password.
-   - `SESSION_SECRET` — A random secret word the app uses to securely lock user sessions (like `mysecretcode123`).
-4. **Turn the server on**: In your terminal, type:
-   `node app.js` (or `npx nodemon app.js` to keep it running)
-   *(This starts the manager working. It should say "server is listning on 8080")*
-5. **View the website**: Open your web browser (like Chrome) and go to the URL: `http://localhost:8080/listings`
+### 1. Install Dependencies
+Install packages for both `backend` and `client`:
+```bash
+cd backend && npm install
+cd ../client && npm install
+```
 
-## 🚶 7. Step-by-Step User Journeys
+### 2. Configure Environment Variables
+Create `backend/.env` with the following keys:
+```env
+ATLASDB_URL=your_mongodb_connection_string
+CLOUD_NAME=your_cloudinary_cloud_name
+CLOUD_API_KEY=your_cloudinary_api_key
+CLOUD_API_SECRET=your_cloudinary_api_secret
+JWT_SECRET=your_jwt_signing_secret
+PORT=8080
+```
+*(Optional: `CLIENT_URL` for CORS in production; defaults to `http://localhost:5173` and `http://127.0.0.1:5173`. If `JWT_SECRET` is omitted, the backend falls back to `SECRET` or `SESSION_SECRET`.)*
 
-**👤 User Journey 1: Signing Up**
-- **Step 1** — User fills in their username, email, and password on the screen.
-- **Step 2** — They click the "Sign Up" button.
-- **Step 3** — The request travels to the `signUp()` worker in `users.js`. 
-- **Step 4** — The app checks if the username is already taken. If not, the password gets scrambled (encrypted) for safety, and the profile is saved in the database.
-- **Step 5** — The user is instantly logged in, sees a green "Welcome" flash message, and is taken to the homepage.
+### 3. Run in Development Mode (Hot Reload)
+Run the backend and frontend in two terminals:
 
-**👤 User Journey 2: Creating a New Listing**
-- **Step 1** — A logged-in user fills out a form with their house title, price, location, and uploads a picture of the house.
-- **Step 2** — They click submit. 
-- **Step 3** — Through `routes/listing.js`, the picture is grabbed and immediately sent to Cloudinary via `cloudConfig.js` for safe keeping. Cloudinary returns a link to the picture.
-- **Step 4** — The `createForm()` worker in `listings.js` looks up the exact map coordinates of the typed location on a map using an external map API.
-- **Step 5** — All data (text, image link, coordinates, and the user's ID) is bundled together and locked into the MongoDB filing cabinet.
+**Terminal 1 — Backend (`http://localhost:8080`):**
+```bash
+cd backend
+npm run dev
+```
 
-**👤 User Journey 3: Leaving a Review**
-- **Step 1** — A user looking at a specific house types a comment and selects a 5-star rating.
-- **Step 2** — The `isLoggedIn()` guard in `middleware.js` makes sure the user is actually signed into an account.
-- **Step 3** — The `validateReview()` guard makes sure the comment isn't totally blank.
-- **Step 4** — The `createReview()` worker creates the review, stamps it with the user's ID, and links it directly to that house.
+**Terminal 2 — React Client (`http://localhost:5173`):**
+```bash
+npm run client
+```
+Vite automatically proxies `/api/*` requests to `http://localhost:8080`.
 
-## 🗄️ 8. Database (How Data Is Stored)
-Think of our MongoDB database like a giant filing cabinet. Inside, we have three main drawers (Collections):
+### 4. Run in Production Mode (Single Server)
+Build the React app and start Express from the project root:
+```bash
+npm run build
+npm start
+```
+Then open `http://localhost:8080`.
 
-- **`users` Drawer** — Stores every person who signed up.
-  - `_id`: A unique number (like a fingerprint) for each user.
-  - `username` & `email`: The user's typed info.
-  - `hash` & `salt`: The scrambled, unreadable version of their password.
-- **`listings` Drawer** — Stores all the properties for rent.
-  - `title`, `price`, `location`: Text and numbers about the house.
-  - `image`: The link to where the picture is held in Cloudinary.
-  - `geometry`: The exact Longitude/Latitude math coordinates for the map.
-  - `owner`: The unique `_id` fingerprint of the User who created it.
-  - `reviews`: A list of unique fingerprints belonging to the reviews left on this house.
-- **`reviews` Drawer** — Stores the comments.
-  - `comment` & `rating`: What the user thought of the place.
-  - `author`: The unique `_id` fingerprint of the User who wrote it.
+### 5. Optional: Seed Sample Listings
+```bash
+cd backend
+node init/index.js
+```
 
-## 🔌 9. API Endpoints
-An API (Application Programming Interface) is a way for two apps to talk to each other. An endpoint is a specific service window you can ask for things from.
-- **`GET /listings`** — *"Show me everything."* You use this to load the homepage. You get back the whole list of houses.
-- **`GET /listings/new`** — *"Give me a blank form."* Used when you want to create a property. You get back a blank webpage form.
-- **`POST /listings`** — *"Save my new house."* Used when submitting the filled-out form. You send all the text and images. You get a redirect to the homepage.
-- **`GET /listings/:id`** — *"Show me this specific house."* (The `:id` is the house's unique fingerprint). Used to view the detailed page. 
-- **`PUT /listings/:id`** — *"Update my old house data."* Used when you edit a listing.
-- **`DELETE /listings/:id`** — *"Destroy this house."* Used to delete a listing.
-- **`POST /listings/:id/reviews`** — *"Submit my comment."* Used to attach a review to a house.
-- **`POST /login`** — *"Let me in."* You send an email and password. You get back an active session (a VIP pass).
+---
 
-## ❗ 10. Common Problems & How to Fix Them
-- **Error:** `"connection successful"` never prints / app crashes immediately.
-  - **Why:** The app cannot talk to the database. Usually because the `.env` file is missing or the `ATLASDB_URL` string is wrong.
-  - **Fix:** Check your `.env` file and make sure your database URL is exactly correct.
-- **Error:** `"page not found"` screen.
-  - **Why:** You typed an endpoint URL in the browser that doesn't exist (like `/listtts` instead of `/listings`).
-  - **Fix:** Double-check the website address bar for typos.
-- **Error:** `"You must be logged in to create new listing!!"`.
-  - **Why:** You tried to do an owner-only action without showing your VIP pass (logging in).
-  - **Fix:** Go to the `/login` page, sign in, and try again.
-- **Error:** Images aren't uploading / broken image link.
-  - **Why:** Cloudinary rejected the image. Likely your Cloudinary secret keys in the `.env` file are incorrect.
-  - **Fix:** Copy and paste the keys straight from your Cloudinary dashboard into your `.env` file.
+## 6. Frontend Routes (`client/src/App.jsx`)
 
-## 💡 11. Key Concepts Used in This Project
-- **Client-Server Architecture** — This means there is a front "client" (your web browser screen) and a back "server" (our Node.js code). Like a customer sitting at a table (client) ordering from the kitchen (server).
-- **Authentication** — This is how the app knows exactly who you are. Like showing your physical ID card to enter a building. We use Passport.js for this.
-- **Middleware** — Code that intercepts a request mid-flight. Like a toll booth on a highway you must pass through before reaching the city. 
-- **MVC (Models-Views-Controllers)** — An organizational pattern. We keep database molds in `models`, logic/workers in `controllers`, and visual screens in `views`. This keeps our messy code organized into neat, separate rooms.
-- **Relational Data** — Instead of duplicating data, we link it. By storing a user's `_id` fingerprint inside a house listing, the database knows who the owner is without having to write out their name and email all over again.
+| Path | Access | Description |
+| --- | --- | --- |
+| `/` | Public | Redirects to `/listings` |
+| `/listings` | Public | Browse, search, and filter listings by category (+ 18% GST toggle) |
+| `/listings/new` | Protected | Create a new listing with image upload |
+| `/listings/:id` | Public | Listing details, reviews, host info, and Leaflet map |
+| `/listings/:id/edit` | Protected (Owner) | Edit an existing listing |
+| `/login` | Public | User login |
+| `/signup` | Public | User registration |
 
-## 📝 12. Summary (The Big Picture)
-TravelNest is a full-stack web application designed for people to rent and review unique accommodations. It works by having a powerful "backend" server (built with Node.js and Express) that listens for user actions, talks to a secure database (MongoDB) to save or retrieve information, and then pushes beautiful, dynamic web pages (built with EJS) back to the user's screen. With security guards to handle logins and dedicated filing systems to keep properties and reviews organized, the platform operates seamlessly—much like a well-managed digital hotel!
+---
+
+## 7. API Endpoints (`backend/`)
+
+### Health
+- `GET /api/health` — Returns `{ status: "ok" }`.
+
+### Authentication (`/api/auth`)
+- `POST /api/auth/signup` — Register a new user (`username`, `email`, `password`) and return `{ token, user }`.
+- `POST /api/auth/login` — Authenticate by `username` (or `email`) and `password`; returns `{ token, user }`.
+- `GET /api/auth/me` *(Protected)* — Verify JWT and return `{ user }`.
+- `POST /api/auth/logout` — Clears `token` cookie if present and confirms logout.
+
+### Listings (`/api/listings`)
+- `GET /api/listings` — List all properties (supports `?category=` and `?search=`).
+- `GET /api/listings/:id` — Get a single listing with populated `owner` and `reviews`.
+- `POST /api/listings` *(Protected)* — Create a listing (`multipart/form-data` with `image`).
+- `PUT /api/listings/:id` *(Protected, Owner only)* — Update a listing and optionally replace its image.
+- `DELETE /api/listings/:id` *(Protected, Owner only)* — Delete a listing, its Cloudinary image, and associated reviews.
+
+### Reviews (`/api/listings/:id/reviews`)
+- `POST /api/listings/:id/reviews` *(Protected)* — Add a review (`rating`, `comment`).
+- `DELETE /api/listings/:id/reviews/:reviewId` *(Protected, Review Author only)* — Delete a review.
+
+---
+
+## 8. Database Models (`backend/models/`)
+
+- **User (`user.js`)**: `username` (unique), `email` (unique, lowercase), `password` (bcrypt-hashed, `select: false`), plus optional legacy `hash`/`salt` fields (`select: false`) for backwards compatibility.
+- **Listing (`listing.js`)**: `title`, `description`, `image` (`url`, `filename`), `price`, `location`, `country`, `geometry` (GeoJSON `Point` `[lng, lat]`), `category`, `owner` (`User` ref), `reviews` (`Review` refs). Includes a `findOneAndDelete` post-hook to delete associated reviews.
+- **Review (`review.js`)**: `comment`, `rating` (1–5), `createdAt`, `author` (`User` ref).
+
+---
+
+## 9. Troubleshooting
+
+- **MongoDB connection fails:** Verify `ATLASDB_URL` in `backend/.env` and ensure your IP is allowed in MongoDB Atlas.
+- **401 Unauthorized on protected actions:** Ensure you are logged in so `Authorization: Bearer <token>` is sent, and check that `JWT_SECRET` (or `SECRET`) is consistent across restarts.
+- **Image upload fails:** Double-check `CLOUD_NAME`, `CLOUD_API_KEY`, and `CLOUD_API_SECRET` in `backend/.env` and keep images under 5MB (`png`, `jpg`, `jpeg`).
+- **Port 8080 or 5173 already in use:** Stop the existing Node/Vite process or update `PORT` in `backend/.env`.

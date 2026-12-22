@@ -18,6 +18,8 @@ const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 
 const app = express();
+app.set("trust proxy", 1);
+
 const dbUrl = process.env.ATLASDB_URL;
 
 async function main() {
@@ -30,10 +32,41 @@ main()
   })
   .catch((err) => console.log(err));
 
+const normalizeOrigin = (url) => url.trim().replace(/\/+$/, "");
+const envOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set([
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+    "http://localhost:3000",
+    "https://travelnest-qsat.onrender.com",
+    ...(process.env.RENDER_EXTERNAL_URL ? [normalizeOrigin(process.env.RENDER_EXTERNAL_URL)] : []),
+    ...envOrigins,
+  ])
+);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || ["http://localhost:5173", "http://127.0.0.1:5173"],
+    origin(requestOrigin, callback) {
+      if (!requestOrigin) {
+        return callback(null, true);
+      }
+      const normalized = normalizeOrigin(requestOrigin);
+      if (allowedOrigins.includes("*") || allowedOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      return callback(new ExpressError(403, `CORS blocked for origin: ${requestOrigin}`));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
+    optionsSuccessStatus: 204,
   })
 );
 app.use(express.json());
