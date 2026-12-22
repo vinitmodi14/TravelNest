@@ -46,10 +46,13 @@ const allowedOrigins = Array.from(
     "http://127.0.0.1:4173",
     "http://localhost:3000",
     "https://travelnest-qsat.onrender.com",
+    "https://client-blond-zeta-87.vercel.app",
     ...(process.env.RENDER_EXTERNAL_URL ? [normalizeOrigin(process.env.RENDER_EXTERNAL_URL)] : []),
     ...envOrigins,
   ])
 );
+
+const vercelClientPattern = /^https:\/\/client-[a-z0-9-]+\.vercel\.app$/;
 
 app.use(
   cors({
@@ -58,7 +61,11 @@ app.use(
         return callback(null, true);
       }
       const normalized = normalizeOrigin(requestOrigin);
-      if (allowedOrigins.includes("*") || allowedOrigins.includes(normalized)) {
+      if (
+        allowedOrigins.includes("*") ||
+        allowedOrigins.includes(normalized) ||
+        vercelClientPattern.test(normalized)
+      ) {
         return callback(null, true);
       }
       return callback(new ExpressError(403, `CORS blocked for origin: ${requestOrigin}`));
